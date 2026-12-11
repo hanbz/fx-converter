@@ -1,13 +1,16 @@
 :root{
   color-scheme:light dark;
-  --bg:light-dark(#ffffff,#120d0b);
-  --ink:light-dark(#120d0b,#f6efea);
-  --mute:light-dark(#5b524e,#b9aca5);
-  --key:light-dark(#f3f0ee,#221a17);
-  --key-fn:light-dark(#e6e1de,#30251f);
-  --red:#ff4a1c;
-  --on-red:#120d0b;
-  --line:light-dark(#e6e1de,#30251f);
+  --bg:light-dark(#faf6f0,#1e1712);
+  --ink:light-dark(#3b2a1e,#f3e9dd);
+  --mute:light-dark(#76604f,#c2ae9c);
+  --key:light-dark(#f1e8dc,#2a211a);
+  --key-fn:light-dark(#e6d7c4,#3a2d23);
+  --band:light-dark(#d9b99b,#6b4f3a);
+  --on-band:light-dark(#3b2a1e,#f3e9dd);
+  --acc:light-dark(#5a3e2b,#d9b99b);
+  --on-acc:light-dark(#faf6f0,#2a1e15);
+  --warn:light-dark(#9a3f1c,#f0a27a);
+  --line:light-dark(#e6d7c4,#3a2d23);
   --num:"Sofia Sans Condensed","Arial Narrow",system-ui,sans-serif;
   --ui:"Instrument Sans","Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
   --gut:max(16px,env(safe-area-inset-left,0px));
@@ -39,23 +42,23 @@ h1{font-size:17px;font-weight:700;margin:0;letter-spacing:.01em}
 .expr span{flex:none}
 .amount{display:block;font:800 var(--size,56px)/1.05 var(--num);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .from .amount{min-height:59px}
-.from .amount.typing::after{content:"";display:inline-block;width:3px;height:.8em;margin-left:4px;vertical-align:-.04em;background:var(--red);animation:blink 1s steps(1) infinite}
+.from .amount.typing::after{content:"";display:inline-block;width:3px;height:.8em;margin-left:4px;vertical-align:-.04em;background:var(--acc);animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 
 .top,.from,.to,.status{flex:none}
-.swap{flex:none;position:relative;z-index:2;align-self:flex-start;margin:-28px 0 -28px var(--gut);width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 0 0 6px var(--bg);transition:transform .25s}
+.swap{flex:none;position:relative;z-index:2;align-self:flex-start;margin:-28px 0 -28px var(--gut);width:56px;height:56px;border-radius:50%;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;box-shadow:0 0 0 6px var(--bg);transition:transform .25s}
 .swap.spin{transform:rotate(180deg)}
 
-.to{background:var(--red);color:var(--on-red);padding:34px var(--gut) 14px;display:flex;flex-direction:column}
+.to{background:var(--band);color:var(--on-band);padding:34px var(--gut) 14px;display:flex;flex-direction:column}
 .to .cur{align-self:flex-end;padding:4px 0 4px 10px}
-.to .cur .name{color:var(--on-red);opacity:.8}
+.to .cur .name{color:var(--on-band);opacity:.85}
 .to .amount{min-height:59px}
-.to .cur:focus-visible,.to button:focus-visible{outline-color:var(--on-red)}
+.to .cur:focus-visible,.to button:focus-visible{outline-color:var(--on-band)}
 .rate{margin:6px 0 0;font-size:15px;font-weight:600;text-align:right}
 .rate button{text-decoration:underline;font-weight:700;min-height:44px}
 
 .status{margin:0;padding:8px var(--gut) 0;font-size:13px;color:var(--mute);text-align:right;min-height:28px}
-.status.warn{color:light-dark(#b3270a,#ff8a6b)}
+.status.warn{color:var(--warn)}
 
 /* 計算機鍵盤 */
 .pad{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(44px,1fr));gap:8px;padding:10px var(--gut) 0}
@@ -63,13 +66,13 @@ h1{font-size:17px;font-weight:700;margin:0;letter-spacing:.01em}
 .pad button:active{transform:scale(.96);background:var(--key-fn)}
 .pad .fn{background:var(--key-fn);font:600 20px/1 var(--ui)}
 .pad .op{background:var(--key-fn);font-size:34px}
-.pad .eq{grid-column:4;grid-row:4 / span 2;background:var(--red);color:var(--on-red);font-size:40px}
-.pad .eq:active{background:#e63d12}
+.pad .eq{grid-column:4;grid-row:4 / span 2;background:var(--acc);color:var(--on-acc);font-size:40px}
+.pad .eq:active{background:var(--acc);filter:brightness(.92)}
 
 /* 幣別選單（底部抽屜） */
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:85%;height:85%;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);display:none;flex-direction:column}
 dialog[open]{display:flex;animation:up .22s ease-out}
-dialog::backdrop{background:rgb(18 13 11 / .5)}
+dialog::backdrop{background:rgb(59 42 30 / .45)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 8px 4px var(--gut)}
 h2{font-size:20px;margin:0}
@@ -82,7 +85,7 @@ h2{font-size:20px;margin:0}
 .list button:active,.list button:hover{background:var(--key)}
 .list .c{font:800 22px/1 var(--num)}
 .list .n{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.list .sel{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--red);color:var(--on-red)}
+.list .sel{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--acc);color:var(--on-acc)}
 .list .empty{padding:24px var(--gut);color:var(--mute)}
 
 @media (max-height:700px){.top:has(#install[hidden]){display:none}.top{min-height:0;padding-top:6px}.from{padding-bottom:16px}.to{padding-top:30px;padding-bottom:10px}.from .amount,.to .amount{min-height:47px}.cur{min-height:44px}.pad{gap:6px;padding-top:6px}.status{min-height:24px;padding-top:4px}}
