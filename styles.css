@@ -1,0 +1,90 @@
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#120d0b);
+  --ink:light-dark(#120d0b,#f6efea);
+  --mute:light-dark(#5b524e,#b9aca5);
+  --key:light-dark(#f3f0ee,#221a17);
+  --key-fn:light-dark(#e6e1de,#30251f);
+  --red:#ff4a1c;
+  --on-red:#120d0b;
+  --line:light-dark(#e6e1de,#30251f);
+  --num:"Sofia Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --ui:"Instrument Sans","Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --gut:max(16px,env(safe-area-inset-left,0px));
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);overflow-x:hidden;overflow-y:auto;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+
+#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px var(--gut) 0;min-height:52px}
+h1{font-size:17px;font-weight:700;margin:0;letter-spacing:.01em}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px}
+
+/* 幣別按鈕 */
+.cur{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 10px 4px 0;border-radius:12px;max-width:100%}
+.cur .code{font:800 26px/1 var(--num);letter-spacing:.02em}
+.cur .name{font-size:15px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cur .caret{width:20px;height:20px;flex:none;stroke-width:2.5}
+
+.from{padding:4px var(--gut) 20px;display:flex;flex-direction:column}
+.expr{min-height:24px;font:600 20px/24px var(--num);color:var(--mute);display:flex;justify-content:flex-end;overflow:hidden;white-space:nowrap}
+.expr span{flex:none}
+.amount{display:block;font:800 var(--size,56px)/1.05 var(--num);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.from .amount{min-height:59px}
+.from .amount.typing::after{content:"";display:inline-block;width:3px;height:.8em;margin-left:4px;vertical-align:-.04em;background:var(--red);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.top,.from,.to,.status{flex:none}
+.swap{flex:none;position:relative;z-index:2;align-self:flex-start;margin:-28px 0 -28px var(--gut);width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 0 0 6px var(--bg);transition:transform .25s}
+.swap.spin{transform:rotate(180deg)}
+
+.to{background:var(--red);color:var(--on-red);padding:34px var(--gut) 14px;display:flex;flex-direction:column}
+.to .cur{align-self:flex-end;padding:4px 0 4px 10px}
+.to .cur .name{color:var(--on-red);opacity:.8}
+.to .amount{min-height:59px}
+.to .cur:focus-visible,.to button:focus-visible{outline-color:var(--on-red)}
+.rate{margin:6px 0 0;font-size:15px;font-weight:600;text-align:right}
+.rate button{text-decoration:underline;font-weight:700;min-height:44px}
+
+.status{margin:0;padding:8px var(--gut) 0;font-size:13px;color:var(--mute);text-align:right;min-height:28px}
+.status.warn{color:light-dark(#b3270a,#ff8a6b)}
+
+/* 計算機鍵盤 */
+.pad{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(44px,1fr));gap:8px;padding:10px var(--gut) 0}
+.pad button{border-radius:16px;background:var(--key);font:700 30px/1 var(--num);display:grid;place-items:center;transition:background .12s,transform .08s}
+.pad button:active{transform:scale(.96);background:var(--key-fn)}
+.pad .fn{background:var(--key-fn);font:600 20px/1 var(--ui)}
+.pad .op{background:var(--key-fn);font-size:34px}
+.pad .eq{grid-column:4;grid-row:4 / span 2;background:var(--red);color:var(--on-red);font-size:40px}
+.pad .eq:active{background:#e63d12}
+
+/* 幣別選單（底部抽屜） */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:85%;height:85%;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);display:none;flex-direction:column}
+dialog[open]{display:flex;animation:up .22s ease-out}
+dialog::backdrop{background:rgb(18 13 11 / .5)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 8px 4px var(--gut)}
+h2{font-size:20px;margin:0}
+.close{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+#search{margin:6px var(--gut) 8px;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--key);color:var(--ink);font:16px var(--ui)}
+#search:focus{border-color:var(--ink);outline:0}
+.list{list-style:none;margin:0;padding:0 0 calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto;flex:1;overscroll-behavior:contain}
+.list .label{padding:14px var(--gut) 6px;font-size:13px;font-weight:700;color:var(--mute)}
+.list button{width:100%;display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:56px;padding:0 var(--gut);text-align:left;border-bottom:1px solid var(--line)}
+.list button:active,.list button:hover{background:var(--key)}
+.list .c{font:800 22px/1 var(--num)}
+.list .n{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .sel{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--red);color:var(--on-red)}
+.list .empty{padding:24px var(--gut);color:var(--mute)}
+
+@media (max-height:700px){.top:has(#install[hidden]){display:none}.top{min-height:0;padding-top:6px}.from{padding-bottom:16px}.to{padding-top:30px;padding-bottom:10px}.from .amount,.to .amount{min-height:47px}.cur{min-height:44px}.pad{gap:6px;padding-top:6px}.status{min-height:24px;padding-top:4px}}
+@media (min-height:760px){.cur .code{font-size:28px}.from{padding-bottom:26px}.to{padding-bottom:20px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
