@@ -18,7 +18,7 @@
 <body>
 <main id="app">
   <header class="top">
-    <h1>匯率換算</h1>
+    <h1 class="sr">匯率換算</h1>
     <button id="install" class="chip" type="button" hidden>安裝 App</button>
   </header>
 
@@ -43,10 +43,11 @@
       <svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
     </button>
     <output class="amount" id="toAmount" aria-live="polite">0</output>
-    <p class="rate" id="rate">—</p>
+    <div class="meta">
+      <p class="status" id="status" aria-live="polite"></p>
+      <p class="rate" id="rate">—</p>
+    </div>
   </section>
-
-  <p class="status" id="status" aria-live="polite"></p>
 
   <div class="pad" id="pad" role="group" aria-label="計算機">
     <button type="button" data-k="AC" class="fn" aria-label="全部清除">AC</button>

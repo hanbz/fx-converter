@@ -1,5 +1,5 @@
 // App shell 快取優先；匯率 API 不經 Service Worker 快取（由 App 自行以 localStorage 管理）
-const VERSION = 'fx-v2';
+const VERSION = 'fx-v3';
 const SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/calc.js', 'js/rates.js', 'js/currencies.js',

@@ -48,8 +48,8 @@ import { COMMON, nameOf, digitsOf, allCodes, matches } from './currencies.js';
   // 依字數縮放大字，避免長數字被截掉
   const fit = (node, text) => {
     const w = node.clientWidth || 320;
-    const max = innerHeight < 700 ? 48 : 64;
-    const size = Math.max(26, Math.min(max, w / (Math.max(text.length, 4) * 0.5)));
+    const max = innerHeight < 700 ? 40 : 52;
+    const size = Math.max(24, Math.min(max, w / (Math.max(text.length, 4) * 0.5)));
     node.style.setProperty('--size', size.toFixed(1) + 'px');
   };
 
@@ -111,7 +111,7 @@ import { COMMON, nameOf, digitsOf, allCodes, matches } from './currencies.js';
     // 狀態列
     el.status.classList.toggle('warn', !!state.error);
     if (store.busy) el.status.textContent = '正在更新匯率…';
-    else if (state.error && cache) el.status.textContent = `連不上網路，暫用 ${fmtTime(cache.updatedAt || cache.fetchedAt)} 的匯率`;
+    else if (state.error && cache) el.status.textContent = `離線・暫用 ${fmtTime(cache.updatedAt || cache.fetchedAt)} 的匯率`;
     else if (state.error) el.status.textContent = '無法取得匯率，請確認網路後重試';
     else if (cache) el.status.textContent = `匯率更新於 ${fmtTime(cache.updatedAt || cache.fetchedAt)}`;
     else el.status.textContent = '';

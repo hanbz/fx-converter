@@ -27,6 +27,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 
 #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
 
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.top:has(#install[hidden]){display:none}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px var(--gut) 0;min-height:52px}
 h1{font-size:17px;font-weight:700;margin:0;letter-spacing:.01em}
 .chip{min-height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px}
@@ -37,36 +39,38 @@ h1{font-size:17px;font-weight:700;margin:0;letter-spacing:.01em}
 .cur .name{font-size:15px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cur .caret{width:20px;height:20px;flex:none;stroke-width:2.5}
 
-.from{padding:4px var(--gut) 20px;display:flex;flex-direction:column}
+.from{padding:8px var(--gut) 14px;display:flex;flex-direction:column}
 .expr{min-height:24px;font:600 20px/24px var(--num);color:var(--mute);display:flex;justify-content:flex-end;overflow:hidden;white-space:nowrap}
 .expr span{flex:none}
 .amount{display:block;font:800 var(--size,56px)/1.05 var(--num);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.from .amount{min-height:59px}
+.from .amount{min-height:52px}
 .from .amount.typing::after{content:"";display:inline-block;width:3px;height:.8em;margin-left:4px;vertical-align:-.04em;background:var(--acc);animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 
-.top,.from,.to,.status{flex:none}
+.top,.from,.to{flex:none}
 .swap{flex:none;position:relative;z-index:2;align-self:flex-start;margin:-28px 0 -28px var(--gut);width:56px;height:56px;border-radius:50%;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;box-shadow:0 0 0 6px var(--bg);transition:transform .25s}
 .swap.spin{transform:rotate(180deg)}
 
-.to{background:var(--band);color:var(--on-band);padding:34px var(--gut) 14px;display:flex;flex-direction:column}
+.to{background:var(--band);color:var(--on-band);padding:30px var(--gut) 10px;display:flex;flex-direction:column}
 .to .cur{align-self:flex-end;padding:4px 0 4px 10px}
 .to .cur .name{color:var(--on-band);opacity:.85}
-.to .amount{min-height:59px}
+.to .amount{min-height:52px}
 .to .cur:focus-visible,.to button:focus-visible{outline-color:var(--on-band)}
-.rate{margin:6px 0 0;font-size:15px;font-weight:600;text-align:right}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;margin-top:4px}
+.rate{margin:0 0 0 auto;font-size:15px;font-weight:600;text-align:right}
 .rate button{text-decoration:underline;font-weight:700;min-height:44px}
 
-.status{margin:0;padding:8px var(--gut) 0;font-size:13px;color:var(--mute);text-align:right;min-height:28px}
-.status.warn{color:var(--warn)}
+.status{margin:0;font-size:13px;font-weight:600;opacity:.85}
+.status.warn{opacity:1;font-weight:700}
 
 /* 計算機鍵盤 */
-.pad{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(44px,1fr));gap:8px;padding:10px var(--gut) 0}
-.pad button{border-radius:16px;background:var(--key);font:700 30px/1 var(--num);display:grid;place-items:center;transition:background .12s,transform .08s}
+.pad{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(52px,1fr));gap:10px;padding:12px var(--gut) 0}
+.pad button{border-radius:18px;background:var(--key);font:700 38px/1 var(--num);display:grid;place-items:center;transition:background .12s,transform .08s}
 .pad button:active{transform:scale(.96);background:var(--key-fn)}
-.pad .fn{background:var(--key-fn);font:600 20px/1 var(--ui)}
-.pad .op{background:var(--key-fn);font-size:34px}
-.pad .eq{grid-column:4;grid-row:4 / span 2;background:var(--acc);color:var(--on-acc);font-size:40px}
+.pad .fn{background:var(--key-fn);font:600 24px/1 var(--ui)}
+.pad .fn svg{width:30px;height:30px}
+.pad .op{background:var(--key-fn);font-size:44px}
+.pad .eq{grid-column:4;grid-row:4 / span 2;background:var(--acc);color:var(--on-acc);font-size:48px}
 .pad .eq:active{background:var(--acc);filter:brightness(.92)}
 
 /* 幣別選單（底部抽屜） */
@@ -88,6 +92,6 @@ h2{font-size:20px;margin:0}
 .list .sel{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--acc);color:var(--on-acc)}
 .list .empty{padding:24px var(--gut);color:var(--mute)}
 
-@media (max-height:700px){.top:has(#install[hidden]){display:none}.top{min-height:0;padding-top:6px}.from{padding-bottom:16px}.to{padding-top:30px;padding-bottom:10px}.from .amount,.to .amount{min-height:47px}.cur{min-height:44px}.pad{gap:6px;padding-top:6px}.status{min-height:24px;padding-top:4px}}
-@media (min-height:760px){.cur .code{font-size:28px}.from{padding-bottom:26px}.to{padding-bottom:20px}}
+@media (max-height:700px){.top{min-height:0;padding-top:6px}.from{padding:4px var(--gut) 10px}.expr{min-height:20px;line-height:20px}.to{padding-top:28px;padding-bottom:8px}.from .amount,.to .amount{min-height:42px}.cur{min-height:44px}.pad{gap:8px;padding-top:8px}.pad button{font-size:34px}.pad .op{font-size:40px}}
+@media (min-height:760px){.cur .code{font-size:28px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
