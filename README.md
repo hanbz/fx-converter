@@ -33,7 +33,7 @@ npm run serve     # http://localhost:8080
 | `js/app.js` | 介面互動 |
 | `sw.js` | Service worker（離線開啟） |
 
-修改檔案後，請把 `sw.js` 的 `VERSION` 加一，讓已安裝的 App 取得新版。
+Service worker 採網路優先：推上新版後，使用者重整一次就會看到；離線時才用快取。新增檔案時記得加進 `sw.js` 的 `SHELL` 清單並把 `VERSION` 加一，離線時才開得起來。
 
 ## 部署
 

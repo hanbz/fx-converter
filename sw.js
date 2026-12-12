@@ -1,5 +1,5 @@
-// App shell 快取優先；匯率 API 不經 Service Worker 快取（由 App 自行以 localStorage 管理）
-const VERSION = 'fx-v3';
+// 本站檔案網路優先、離線用快取；匯率 API 不經 Service Worker 快取（由 App 自行以 localStorage 管理）
+const VERSION = 'fx-v4';
 const SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/calc.js', 'js/rates.js', 'js/currencies.js',
@@ -8,7 +8,10 @@ const SHELL = [
 const FONT_CACHE = 'fx-fonts';
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' 略過瀏覽器 HTTP 快取（GitHub Pages 會快取 10 分鐘），確保存進的是最新檔
+  e.waitUntil(caches.open(VERSION)
+    .then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -36,11 +39,20 @@ self.addEventListener('fetch', (e) => {
   // 其他網域（匯率 API）直接走網路
   if (url.origin !== self.location.origin) return;
 
-  // 本站檔案：快取優先，失敗再走網路；導覽請求離線時回傳首頁
-  e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).catch(() => {
-      if (e.request.mode === 'navigate') return caches.match('index.html');
-      return Response.error();
-    })),
-  );
+  // 本站檔案：網路優先（向伺服器驗證是否有新版，未變更時回 304 很快），成功就更新快取；
+  // 離線或網路超過 3 秒沒回應才用快取，導覽請求沒有快取時回傳首頁
+  const fresh = fetch(url.href, { cache: 'no-cache' }).then(async (r) => {
+    if (r.ok) await (await caches.open(VERSION)).put(e.request, r.clone());
+    return r;
+  });
+  e.waitUntil(fresh.catch(() => {}));
+  e.respondWith((async () => {
+    try {
+      return await Promise.race([fresh, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 3000))]);
+    } catch {
+      const hit = (await caches.match(e.request, { ignoreSearch: true }))
+        ?? (e.request.mode === 'navigate' ? await caches.match('index.html') : undefined);
+      return hit ?? fresh;
+    }
+  })());
 });
