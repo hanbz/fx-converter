@@ -37,4 +37,4 @@ npm run serve     # http://localhost:8080
 
 ## 部署
 
-推到 `main` 後由 `.github/workflows/pages.yml` 自動測試並部署。第一次需在 repo 的 **Settings → Pages → Build and deployment → Source** 選擇 **GitHub Actions**。
+使用 GitHub Pages「從分支部署」：repo 的 **Settings → Pages → Build and deployment → Source** 選 **Deploy from a branch**，Branch 選 **main**、資料夾 **/ (root)**，存檔。之後每次推到 `main` 約 1 分鐘內自動更新。
