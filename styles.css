@@ -64,14 +64,16 @@ h1{font-size:17px;font-weight:700;margin:0;letter-spacing:.01em}
 .status.warn{opacity:1;font-weight:700}
 
 /* 計算機鍵盤 */
-.pad{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(52px,1fr));gap:10px;padding:12px var(--gut) 0}
-.pad button{border-radius:18px;background:var(--key);font:700 38px/1 var(--num);display:grid;place-items:center;transition:background .12s,transform .08s}
-.pad button:active{transform:scale(.96);background:var(--key-fn)}
+.pad{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(52px,1fr));gap:10px;padding:12px var(--gut) 0}
+.pad button{border-radius:18px;background:var(--key);font:700 38px/1 var(--num);display:grid;place-items:center;transition:background .18s,transform .18s,filter .18s}
+/* 按下瞬間生效（不做淡入），放開才淡出 */
+.pad button.down,.pad button:active{transition:none;transform:scale(.95);background:var(--key-fn)}
+.pad .fn.down,.pad .fn:active,.pad .op.down,.pad .op:active{filter:brightness(.92)}
 .pad .fn{background:var(--key-fn);font:600 24px/1 var(--ui)}
 .pad .fn svg{width:30px;height:30px}
 .pad .op{background:var(--key-fn);font-size:44px}
 .pad .eq{grid-column:4;grid-row:4 / span 2;background:var(--acc);color:var(--on-acc);font-size:48px}
-.pad .eq:active{background:var(--acc);filter:brightness(.92)}
+.pad .eq.down,.pad .eq:active{background:var(--acc);filter:brightness(.88)}
 
 /* 幣別選單（底部抽屜） */
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:85%;height:85%;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);display:none;flex-direction:column}

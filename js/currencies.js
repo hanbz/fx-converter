@@ -25,13 +25,17 @@ export function nameOf(code) {
   return code;
 }
 
-/** 小數位數：依 ISO 4217（JPY、KRW 為 0） */
+/** 小數位數：依 ISO 4217（JPY、KRW 為 0）；結果快取，避免每次按鍵都建立格式器 */
+const digits = new Map();
 export function digitsOf(code) {
-  try {
-    return new Intl.NumberFormat('en', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits;
-  } catch {
-    return 2;
+  if (!digits.has(code)) {
+    let d = 2;
+    try {
+      d = new Intl.NumberFormat('en', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits;
+    } catch { /* 無效代碼用 2 位 */ }
+    digits.set(code, d);
   }
+  return digits.get(code);
 }
 
 /** 幣別清單：常用在前，其餘依代碼排序；只保留瀏覽器認得的法定貨幣 */

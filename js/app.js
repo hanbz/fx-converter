@@ -26,53 +26,64 @@ import { COMMON, nameOf, digitsOf, allCodes, matches } from './currencies.js';
     error: null,       // 抓取失敗訊息
     picking: null,     // 'from' | 'to'
   };
-  const persist = () => {
+  // 存檔：按鍵時延後 300ms 合併寫入，離開 App 前立即寫入
+  let saveTimer = 0;
+  const saveNow = () => {
+    clearTimeout(saveTimer);
+    saveTimer = 0;
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify({ from: state.from, to: state.to, expr: state.expr, recent: state.recent }));
     } catch { /* 無法儲存時照常運作 */ }
   };
+  const persist = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 300);
+  };
+  window.addEventListener('pagehide', saveNow);
 
   const store = createRateStore();
 
   // ---- 格式化 ----
-  const fmt = (v, opts) => new Intl.NumberFormat('zh-TW', opts).format(v);
+  // 格式器建立成本高，同樣的設定只建一次
+  const nf = new Map();
+  const fmt = (v, opts) => {
+    const k = JSON.stringify(opts);
+    let f = nf.get(k);
+    if (!f) nf.set(k, (f = new Intl.NumberFormat('zh-TW', opts)));
+    return f.format(v);
+  };
   const fmtMoney = (v, code) => {
     const d = digitsOf(code);
     if (v !== 0 && Math.abs(v) < 1) return fmt(v, { maximumSignificantDigits: 4 });
     return fmt(v, { minimumFractionDigits: 0, maximumFractionDigits: d });
   };
   const fmtRate = (k) => (k >= 1 ? fmt(k, { maximumFractionDigits: 4 }) : fmt(k, { maximumSignificantDigits: 5 }));
-  const fmtTime = (t) => new Intl.DateTimeFormat('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(t);
+  const dtf = new Intl.DateTimeFormat('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  const fmtTime = (t) => dtf.format(t);
   const minus = (s) => s.replace(/^-/, '−');
 
-  // 依字數縮放大字，避免長數字被截掉
+  // 依字數縮放大字，避免長數字被截掉。寬度由 ResizeObserver 提供，按鍵時不必讀版面（避免強制重新排版）
+  let width = 0;
+  let maxSize = 52;
   const fit = (node, text) => {
-    const w = node.clientWidth || 320;
-    const max = innerHeight < 700 ? 40 : 52;
-    const size = Math.max(24, Math.min(max, w / (Math.max(text.length, 4) * 0.5)));
-    node.style.setProperty('--size', size.toFixed(1) + 'px');
+    const w = width || 320;
+    const size = Math.max(24, Math.min(maxSize, w / (Math.max(text.length, 4) * 0.5))).toFixed(1) + 'px';
+    if (node.style.getPropertyValue('--size') !== size) node.style.setProperty('--size', size);
   };
 
   // ---- 畫面 ----
-  function render() {
-    const { from, to, expr } = state;
-    el.fromCode.textContent = from;
-    el.fromName.textContent = nameOf(from);
-    el.toCode.textContent = to;
-    el.toName.textContent = nameOf(to);
-    el.fromBtn.setAttribute('aria-label', `換算前幣別：${nameOf(from)} ${from}，點選更換`);
-    el.toBtn.setAttribute('aria-label', `換算後幣別：${nameOf(to)} ${to}，點選更換`);
+  const setText = (node, t) => { if (node.textContent !== t) node.textContent = t; };
+  const exprText = document.createElement('span');
+  el.expr.append(exprText);
 
+  // 按鍵時只更新算式與兩個金額
+  function renderAmounts() {
+    const { from, to, expr } = state;
     const r = evaluate(expr);
     const amount = expr === '' ? 0 : r.value;
 
     // 算式列：有運算子才顯示
-    el.expr.replaceChildren();
-    if (hasOperator(expr)) {
-      const s = document.createElement('span');
-      s.textContent = prettyExpr(expr);
-      el.expr.append(s);
-    }
+    setText(exprText, hasOperator(expr) ? prettyExpr(expr) : '');
 
     // 輸入金額
     let fromText;
@@ -80,7 +91,7 @@ import { COMMON, nameOf, digitsOf, allCodes, matches } from './currencies.js';
     else if (expr === '') fromText = '0';
     else if (!hasOperator(expr)) fromText = prettyExpr(expr);
     else fromText = amount == null ? '0' : minus(fmt(amount, { maximumFractionDigits: 8 }));
-    el.fromAmount.textContent = fromText;
+    setText(el.fromAmount, fromText);
     el.fromAmount.classList.toggle('typing', !r.error && !state.justEvaluated);
     fit(el.fromAmount, fromText);
 
@@ -88,8 +99,21 @@ import { COMMON, nameOf, digitsOf, allCodes, matches } from './currencies.js';
     const cache = store.cache;
     const out = r.error ? null : convert(cache, amount ?? 0, from, to);
     const toText = out == null ? '—' : minus(fmtMoney(out, to));
-    el.toAmount.textContent = toText;
+    setText(el.toAmount, toText);
     fit(el.toAmount, toText);
+  }
+
+  // 幣別、匯率、狀態有變時才整個重畫
+  function render() {
+    const { from, to } = state;
+    const cache = store.cache;
+    el.fromCode.textContent = from;
+    el.fromName.textContent = nameOf(from);
+    el.toCode.textContent = to;
+    el.toName.textContent = nameOf(to);
+    el.fromBtn.setAttribute('aria-label', `換算前幣別：${nameOf(from)} ${from}，點選更換`);
+    el.toBtn.setAttribute('aria-label', `換算後幣別：${nameOf(to)} ${to}，點選更換`);
+    renderAmounts();
 
     // 匯率列
     const k = rateOf(cache, from, to);
@@ -150,13 +174,36 @@ import { COMMON, nameOf, digitsOf, allCodes, matches } from './currencies.js';
       state.justEvaluated = false;
     }
     persist();
-    render();
+    renderAmounts();
   }
 
+  // 手指一碰到就輸入（click 要等手指離開才觸發，會慢 100ms 以上）
+  const pending = new Set(); // 已由 pointerdown 處理、等著略過其後 click 的按鍵
+  const pressed = new Map(); // pointerId → 按下中的按鍵
+  el.pad.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('button[data-k]');
+    if (!b || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    b.classList.add('down');
+    pressed.set(e.pointerId, b);
+    pending.add(b);
+    key(b.dataset.k);
+    navigator.vibrate?.(8);
+  });
+  const release = (e) => {
+    pressed.get(e.pointerId)?.classList.remove('down');
+    pressed.delete(e.pointerId);
+  };
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', (e) => {
+    const b = pressed.get(e.pointerId);
+    if (b) pending.delete(b);
+    release(e);
+  });
+  // 實體鍵盤（Tab 到按鍵按 Enter）或輔助工具觸發的 click 仍照常輸入
   el.pad.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-k]');
     if (!b) return;
-    navigator.vibrate?.(8);
+    if (e.detail !== 0 && pending.delete(b)) return;
     key(b.dataset.k);
   });
 
@@ -176,7 +223,7 @@ import { COMMON, nameOf, digitsOf, allCodes, matches } from './currencies.js';
   el.swap.addEventListener('click', () => {
     [state.from, state.to] = [state.to, state.from];
     el.swap.classList.toggle('spin');
-    persist();
+    saveNow();
     render();
   });
 
@@ -249,7 +296,7 @@ import { COMMON, nameOf, digitsOf, allCodes, matches } from './currencies.js';
     if (state[other] === code) state[other] = state[side]; // 選到另一邊的幣別就對調
     state[side] = code;
     state.recent = [code, ...state.recent.filter((c) => c !== code)].slice(0, 8);
-    persist();
+    saveNow();
     closeSheet();
     render();
     refresh(); // 每次選幣別才抓一次匯率
@@ -291,11 +338,19 @@ import { COMMON, nameOf, digitsOf, allCodes, matches } from './currencies.js';
   }
 
   // ---- 啟動 ----
-  const ro = new ResizeObserver(() => render());
+  const ro = new ResizeObserver(() => {
+    width = el.fromAmount.clientWidth;
+    maxSize = innerHeight < 700 ? 40 : 52;
+    renderAmounts();
+  });
   ro.observe(el.fromAmount);
+  ro.observe(document.body);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') refreshIfStale(); // 從背景回到 App 也算開啟
+    else saveNow();
   });
+  width = el.fromAmount.clientWidth;
+  maxSize = innerHeight < 700 ? 40 : 52;
   render();
   refreshIfStale();
 }
