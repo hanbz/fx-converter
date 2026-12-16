@@ -180,6 +180,12 @@ import { COMMON, nameOf, digitsOf, allCodes, matches } from './currencies.js';
   // 手指一碰到就輸入（click 要等手指離開才觸發，會慢 100ms 以上）
   const pending = new Set(); // 已由 pointerdown 處理、等著略過其後 click 的按鍵
   const pressed = new Map(); // pointerId → 按下中的按鍵
+  const repeats = new Map(); // pointerId → 長按 ⌫ 連續刪除的計時器
+  const REPEAT_DELAY = 400, REPEAT_EVERY = 70;
+  const stopRepeat = (id) => {
+    const r = repeats.get(id);
+    if (r) { clearTimeout(r.wait); clearInterval(r.tick); repeats.delete(id); }
+  };
   el.pad.addEventListener('pointerdown', (e) => {
     const b = e.target.closest('button[data-k]');
     if (!b || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -188,8 +194,24 @@ import { COMMON, nameOf, digitsOf, allCodes, matches } from './currencies.js';
     pending.add(b);
     key(b.dataset.k);
     navigator.vibrate?.(8);
+    // 長按 ⌫：0.4 秒後開始連續刪除，刪完或放開就停
+    if (b.dataset.k === '⌫') {
+      const id = e.pointerId;
+      const r = { tick: 0 };
+      r.wait = setTimeout(() => {
+        r.tick = setInterval(() => {
+          if (state.expr === '') return stopRepeat(id);
+          key('⌫');
+          navigator.vibrate?.(4);
+        }, REPEAT_EVERY);
+      }, REPEAT_DELAY);
+      repeats.set(id, r);
+    }
   });
+  // 長按時不要跳出系統選單
+  el.pad.addEventListener('contextmenu', (e) => e.preventDefault());
   const release = (e) => {
+    stopRepeat(e.pointerId);
     pressed.get(e.pointerId)?.classList.remove('down');
     pressed.delete(e.pointerId);
   };

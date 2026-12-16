@@ -1,5 +1,5 @@
 // 本站檔案網路優先、離線用快取；匯率 API 不經 Service Worker 快取（由 App 自行以 localStorage 管理）
-const VERSION = 'fx-v5';
+const VERSION = 'fx-v6';
 const SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/calc.js', 'js/rates.js', 'js/currencies.js',

@@ -71,6 +71,7 @@ h1{font-size:17px;font-weight:700;margin:0;letter-spacing:.01em}
 .pad .fn.down,.pad .fn:active,.pad .op.down,.pad .op:active{filter:brightness(.92)}
 .pad .fn{background:var(--key-fn);font:600 24px/1 var(--ui)}
 .pad .fn svg{width:30px;height:30px}
+.pad [data-k="⌫"]{touch-action:none}
 .pad .op{background:var(--key-fn);font-size:44px}
 .pad .eq{grid-column:4;grid-row:4 / span 2;background:var(--acc);color:var(--on-acc);font-size:48px}
 .pad .eq.down,.pad .eq:active{background:var(--acc);filter:brightness(.88)}
